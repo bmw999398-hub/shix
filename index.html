@@ -1,0 +1,979 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Smart Budget - Zamonaviy Budjet Hisoblagich</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --darker: #111827;
+            --light: #f8fafc;
+            --gray: #6b7280;
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Budget Summary */
+        .budget-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .summary-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .summary-card.income::before {
+            background: linear-gradient(90deg, var(--secondary), #34d399);
+        }
+
+        .summary-card.expenses::before {
+            background: linear-gradient(90deg, var(--danger), #f87171);
+        }
+
+        .summary-card.balance::before {
+            background: linear-gradient(90deg, var(--primary), #818cf8);
+        }
+
+        .summary-card h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #d1d5db;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .summary-card .amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .trend {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend.positive {
+            color: var(--secondary);
+        }
+
+        .trend.negative {
+            color: var(--danger);
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Styles */
+        .form-section h2, .transactions-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #e5e7eb;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Transactions */
+        .transactions-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .transactions-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .transactions-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .transactions-container::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .transaction-info {
+            flex-grow: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transaction-category {
+            font-size: 0.9rem;
+            color: #d1d5db;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+
+        .income-transaction .transaction-amount {
+            color: var(--secondary);
+        }
+
+        .expense-transaction .transaction-amount {
+            color: var(--danger);
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            margin-bottom: 40px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .category-stats {
+            display: grid;
+            gap: 15px;
+        }
+
+        .category-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border-left: 4px solid;
+        }
+
+        .category-stat .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .category-stat .progress {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .notification.warning {
+            border-left: 4px solid var(--warning);
+        }
+
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .budget-summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .transaction-actions {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Elements -->
+    <div class="floating-element" style="width: 100px; height: 100px; top: 10%; left: 5%;"></div>
+    <div class="floating-element" style="width: 150px; height: 150px; top: 60%; right: 8%;"></div>
+    <div class="floating-element" style="width: 80px; height: 80px; bottom: 20%; left: 10%;"></div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>💎 Smart Budget</h1>
+            <p>Zamonaviy va aqlli budjet boshqaruvi. Moliyangizni to'liq nazorat qiling</p>
+        </header>
+
+        <!-- Budget Summary -->
+        <div class="budget-summary">
+            <div class="glass-card summary-card income fade-in">
+                <h3><i class="fas fa-arrow-down"></i> Jami Daromad</h3>
+                <div class="amount" id="total-income">0 so'm</div>
+                <div class="trend positive">
+                    <i class="fas fa-chart-line"></i>
+                    <span>O'tgan oyga nisbatan +12%</span>
+                </div>
+            </div>
+            <div class="glass-card summary-card expenses fade-in">
+                <h3><i class="fas fa-arrow-up"></i> Jami Xarajat</h3>
+                <div class="amount" id="total-expenses">0 so'm</div>
+                <div class="trend negative">
+                    <i class="fas fa-chart-line"></i>
+                    <span>O'tgan oyga nisbatan -5%</span>
+                </div>
+            </div>
+            <div class="glass-card summary-card balance fade-in">
+                <h3><i class="fas fa-balance-scale"></i> Qolgan Mablag'</h3>
+                <div class="amount" id="remaining-balance">0 so'm</div>
+                <div class="trend positive">
+                    <i class="fas fa-piggy-bank"></i>
+                    <span>Barqaror holat</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Form Section -->
+            <div class="glass-card form-section fade-in">
+                <h2><i class="fas fa-plus-circle"></i> Yangi Tranzaksiya</h2>
+                <form id="transaction-form">
+                    <div class="form-group">
+                        <label for="type"><i class="fas fa-exchange-alt"></i> Tranzaksiya Turi</label>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn" id="income-btn" style="flex: 1; background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                <i class="fas fa-arrow-down"></i> Daromad
+                            </button>
+                            <button type="button" class="btn" id="expense-btn" style="flex: 1; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.3);">
+                                <i class="fas fa-arrow-up"></i> Xarajat
+                            </button>
+                        </div>
+                        <input type="hidden" id="type" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="title"><i class="fas fa-heading"></i> Sarlavha</label>
+                        <input type="text" class="form-control" id="title" placeholder="Masalan: Oylik maosh" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="amount"><i class="fas fa-money-bill-wave"></i> Miqdor (so'm)</label>
+                        <input type="number" class="form-control" id="amount" placeholder="Masalan: 1000000" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category"><i class="fas fa-tags"></i> Kategoriya</label>
+                        <select class="form-control" id="category" required>
+                            <option value="">Kategoriyani tanlang</option>
+                            <optgroup label="💰 Daromad">
+                                <option value="salary">💼 Ish haqi</option>
+                                <option value="business">🏢 Biznes</option>
+                                <option value="investment">📈 Investitsiya</option>
+                                <option value="other-income">🎯 Boshqa daromad</option>
+                            </optgroup>
+                            <optgroup label="💸 Xarajat">
+                                <option value="food">🍕 Oziq-ovqat</option>
+                                <option value="transport">🚗 Transport</option>
+                                <option value="utilities">🏠 Kommunal</option>
+                                <option value="entertainment">🎬 Ko'ngilochar</option>
+                                <option value="health">🏥 Sog'liq</option>
+                                <option value="education">📚 Ta'lim</option>
+                                <option value="shopping">🛍️ Xaridlar</option>
+                                <option value="other-expense">📦 Boshqa xarajat</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="date"><i class="fas fa-calendar"></i> Sana</label>
+                        <input type="date" class="form-control" id="date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-file-alt"></i> Tavsif (ixtiyoriy)</label>
+                        <textarea class="form-control" id="description" rows="3" placeholder="Qo'shimcha tavsif..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-plus"></i> Tranzaksiya Qo'shish
+                    </button>
+                </form>
+            </div>
+
+            <!-- Transactions Section -->
+            <div class="glass-card transactions-section fade-in">
+                <h2><i class="fas fa-history"></i> So'nggi Tranzaksiyalar</h2>
+                <div class="transactions-container" id="transactions-container">
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>Hali tranzaksiya qo'shilmagan</p>
+                        <button class="btn btn-primary" onclick="addSampleData()" id="sample-btn">
+                            <i class="fas fa-magic"></i> Namuna Ma'lumotlar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section fade-in">
+            <h2 style="margin-bottom: 25px;"><i class="fas fa-chart-pie"></i> Xarajatlar Tahlili</h2>
+            <div class="charts-grid">
+                <div class="glass-card chart-container">
+                    <!-- Chart will be rendered here -->
+                    <div id="chart-placeholder" style="height: 100%; display: flex; align-items: center; justify-content: center; color: #9ca3af;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-chart-pie" style="font-size: 3rem; margin-bottom: 15px;"></i>
+                            <p>Xarajatlar statistikasi mavjud emas</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="category-stats" id="category-stats">
+                    <!-- Category stats will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // O'zgaruvchilar
+        let transactions = JSON.parse(localStorage.getItem('smartBudgetTransactions')) || [];
+        let currentType = 'income';
+        
+        // DOM elementlari
+        const transactionForm = document.getElementById('transaction-form');
+        const transactionsContainer = document.getElementById('transactions-container');
+        const categoryStats = document.getElementById('category-stats');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpensesEl = document.getElementById('total-expenses');
+        const remainingBalanceEl = document.getElementById('remaining-balance');
+        const notification = document.getElementById('notification');
+        const incomeBtn = document.getElementById('income-btn');
+        const expenseBtn = document.getElementById('expense-btn');
+        const typeInput = document.getElementById('type');
+        
+        // Type toggle buttons
+        incomeBtn.addEventListener('click', () => setTransactionType('income'));
+        expenseBtn.addEventListener('click', () => setTransactionType('expense'));
+        
+        function setTransactionType(type) {
+            currentType = type;
+            typeInput.value = type;
+            
+            // Update button styles
+            if (type === 'income') {
+                incomeBtn.style.background = 'rgba(16, 185, 129, 0.4)';
+                incomeBtn.style.border = '1px solid rgba(16, 185, 129, 0.6)';
+                expenseBtn.style.background = 'rgba(239, 68, 68, 0.2)';
+                expenseBtn.style.border = '1px solid rgba(239, 68, 68, 0.3)';
+            } else {
+                expenseBtn.style.background = 'rgba(239, 68, 68, 0.4)';
+                expenseBtn.style.border = '1px solid rgba(239, 68, 68, 0.6)';
+                incomeBtn.style.background = 'rgba(16, 185, 129, 0.2)';
+                incomeBtn.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+            }
+        }
+        
+        // Initialize type
+        setTransactionType('income');
+        
+        // Sana ni o'rnatish (bugungi sana)
+        document.getElementById('date').valueAsDate = new Date();
+        
+        // Form yuborilganda
+        transactionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            const description = document.getElementById('description').value;
+            
+            if (!currentType || !title || !amount || !category || !date) {
+                showNotification('Iltimos, barcha maydonlarni to\'ldiring!', 'warning');
+                return;
+            }
+            
+            const transaction = {
+                id: Date.now(),
+                type: currentType,
+                title,
+                amount,
+                category,
+                date,
+                description,
+                timestamp: new Date().toISOString()
+            };
+            
+            transactions.push(transaction);
+            saveTransactions();
+            updateUI();
+            transactionForm.reset();
+            document.getElementById('date').valueAsDate = new Date();
+            
+            showNotification('Tranzaksiya muvaffaqiyatli qo\'shildi!', 'success');
+        });
+        
+        // Tranzaksiyani o'chirish
+        function deleteTransaction(id) {
+            if (confirm('Haqiqatan ham bu tranzaksiyani o\'chirmoqchimisiz?')) {
+                transactions = transactions.filter(transaction => transaction.id !== id);
+                saveTransactions();
+                updateUI();
+                showNotification('Tranzaksiya o\'chirildi!', 'warning');
+            }
+        }
+        
+        // Tranzaksiyalarni saqlash
+        function saveTransactions() {
+            localStorage.setItem('smartBudgetTransactions', JSON.stringify(transactions));
+        }
+        
+        // UI ni yangilash
+        function updateUI() {
+            updateSummary();
+            renderTransactions();
+            renderCategoryStats();
+        }
+        
+        // Summary yangilash
+        function updateSummary() {
+            const totalIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const totalExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+                
+            const remainingBalance = totalIncome - totalExpenses;
+            
+            totalIncomeEl.textContent = formatMoney(totalIncome) + ' so\'m';
+            totalExpensesEl.textContent = formatMoney(totalExpenses) + ' so\'m';
+            remainingBalanceEl.textContent = formatMoney(remainingBalance) + ' so\'m';
+            
+            // Balans rangini o'zgartirish
+            if (remainingBalance < 0) {
+                remainingBalanceEl.style.color = 'var(--danger)';
+            } else if (remainingBalance === 0) {
+                remainingBalanceEl.style.color = 'var(--warning)';
+            } else {
+                remainingBalanceEl.style.color = 'var(--secondary)';
+            }
+        }
+        
+        // Tranzaksiyalarni ko'rsatish
+        function renderTransactions() {
+            if (transactions.length === 0) {
+                transactionsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-receipt"></i>
+                        <p>Hali tranzaksiya qo'shilmagan</p>
+                        <button class="btn btn-primary" onclick="addSampleData()" id="sample-btn">
+                            <i class="fas fa-magic"></i> Namuna Ma'lumotlar
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Tranzaksiyalarni sanaga qarab saralash (eng yangisi birinchi)
+            const sortedTransactions = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            transactionsContainer.innerHTML = sortedTransactions.slice(0, 10).map(transaction => `
+                <div class="transaction-item ${transaction.type === 'income' ? 'income-transaction' : 'expense-transaction'} fade-in">
+                    <div class="transaction-info">
+                        <div class="transaction-title">
+                            <i class="fas ${transaction.type === 'income' ? 'fa-arrow-down text-green-400' : 'fa-arrow-up text-red-400'}"></i>
+                            ${transaction.title}
+                        </div>
+                        <div class="transaction-category">
+                            <i class="fas fa-tag"></i>
+                            ${getCategoryLabel(transaction.category)} • ${formatDate(transaction.date)}
+                            ${transaction.description ? ` • ${transaction.description}` : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="transaction-amount">
+                            ${transaction.type === 'income' ? '+' : '-'}${formatMoney(transaction.amount)} so'm
+                        </div>
+                        <div class="transaction-actions">
+                            <button class="btn btn-danger" onclick="deleteTransaction(${transaction.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Kategoriya statistikasini ko'rsatish
+        function renderCategoryStats() {
+            const expenseTransactions = transactions.filter(t => t.type === 'expense');
+            
+            if (expenseTransactions.length === 0) {
+                categoryStats.innerHTML = `
+                    <div class="empty-state" style="padding: 20px;">
+                        <i class="fas fa-chart-bar"></i>
+                        <p>Xarajatlar statistikasi mavjud emas</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Kategoriya bo'yicha guruhlash
+            const categoryTotals = {};
+            expenseTransactions.forEach(transaction => {
+                if (!categoryTotals[transaction.category]) {
+                    categoryTotals[transaction.category] = 0;
+                }
+                categoryTotals[transaction.category] += transaction.amount;
+            });
+            
+            // Eng katta xarajatni topish
+            const maxAmount = Math.max(...Object.values(categoryTotals));
+            const totalExpenses = Object.values(categoryTotals).reduce((a, b) => a + b, 0);
+            
+            categoryStats.innerHTML = Object.entries(categoryTotals)
+                .sort(([,a], [,b]) => b - a)
+                .map(([category, amount]) => {
+                    const percentage = ((amount / totalExpenses) * 100).toFixed(1);
+                    const color = getCategoryColor(category);
+                    return `
+                        <div class="category-stat" style="border-left-color: ${color}">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="fas ${getCategoryIcon(category)}"></i>
+                                <span>${getCategoryLabel(category)}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: ${(amount / maxAmount) * 100}%; background: ${color};"></div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: 600;">${formatMoney(amount)} so'm</div>
+                                <div style="font-size: 0.8rem; color: #9ca3af;">${percentage}%</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+        }
+        
+        // Namuna ma'lumotlarni qo'shish
+        function addSampleData() {
+            const sampleTransactions = [
+                {
+                    id: 1,
+                    type: 'income',
+                    title: 'Oylik maosh',
+                    amount: 7500000,
+                    category: 'salary',
+                    date: '2024-01-15',
+                    description: 'Asosiy ish'
+                },
+                {
+                    id: 2,
+                    type: 'expense',
+                    title: 'Oziq-ovqat',
+                    amount: 1250000,
+                    category: 'food',
+                    date: '2024-01-16',
+                    description: 'Haftalik ovqat'
+                },
+                {
+                    id: 3,
+                    type: 'expense',
+                    title: 'Transport',
+                    amount: 450000,
+                    category: 'transport',
+                    date: '2024-01-17',
+                    description: 'Yo\'l xarajatlari'
+                },
+                {
+                    id: 4,
+                    type: 'expense',
+                    title: 'Kommunal to\'lovlar',
+                    amount: 650000,
+                    category: 'utilities',
+                    date: '2024-01-18'
+                },
+                {
+                    id: 5,
+                    type: 'income',
+                    title: 'Freelance ish',
+                    amount: 2500000,
+                    category: 'business',
+                    date: '2024-01-20',
+                    description: 'Loyiha ishi'
+                }
+            ];
+            
+            transactions = sampleTransactions;
+            saveTransactions();
+            updateUI();
+            showNotification('Namuna ma\'lumotlar qo\'shildi!', 'success');
+        }
+        
+        // Yordamchi funksiyalar
+        function formatMoney(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('uz-UZ');
+        }
+        
+        function getCategoryLabel(category) {
+            const categories = {
+                'salary': 'Ish haqi',
+                'business': 'Biznes',
+                'investment': 'Investitsiya',
+                'other-income': 'Boshqa daromad',
+                'food': 'Oziq-ovqat',
+                'transport': 'Transport',
+                'utilities': 'Kommunal',
+                'entertainment': 'Ko\'ngilochar',
+                'health': 'Sog\'liq',
+                'education': 'Ta\'lim',
+                'shopping': 'Xaridlar',
+                'other-expense': 'Boshqa xarajat'
+            };
+            return categories[category] || category;
+        }
+        
+        function getCategoryIcon(category) {
+            const icons = {
+                'salary': 'fa-briefcase',
+                'business': 'fa-building',
+                'investment': 'fa-chart-line',
+                'other-income': 'fa-money-bill-wave',
+                'food': 'fa-utensils',
+                'transport': 'fa-car',
+                'utilities': 'fa-home',
+                'entertainment': 'fa-film',
+                'health': 'fa-heartbeat',
+                'education': 'fa-graduation-cap',
+                'shopping': 'fa-shopping-bag',
+                'other-expense': 'fa-receipt'
+            };
+            return icons[category] || 'fa-tag';
+        }
+        
+        function getCategoryColor(category) {
+            const colors = {
+                'salary': '#10b981',
+                'business': '#3b82f6',
+                'investment': '#8b5cf6',
+                'other-income': '#6b7280',
+                'food': '#ef4444',
+                'transport': '#f59e0b',
+                'utilities': '#06b6d4',
+                'entertainment': '#ec4899',
+                'health': '#84cc16',
+                'education': '#f97316',
+                'shopping': '#a855f7',
+                'other-expense': '#64748b'
+            };
+            return colors[category] || '#6b7280';
+        }
+        
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Dasturni ishga tushirish
+        updateUI();
+    </script>
+</body>
+</html>
